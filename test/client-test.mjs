@@ -203,3 +203,13 @@ test('clamp bounds values', () => {
   assert.equal(T.clamp(-3, 0, 10), 0)
   assert.equal(T.clamp(99, 0, 10), 10)
 })
+
+// DSH 0.4.0 renders the built-in time-of-day greeting as a span whose class
+// ends in _greeting, replacing the default _headlineText node. It must be
+// treated as a headline and replaced before the next paint (microtask), not
+// after the old 120 ms debounce.
+test('DSH 0.4 hero greeting is covered and replaced before paint', () => {
+  assert.match(src, /var SEL_HEADLINE = [^\n]*\[class\*=\\"_greeting\\"\]/)
+  assert.match(src, /queueMicrotask\(flush\)/)
+  assert.doesNotMatch(src, /moTimer = setTimeout\(function \(\) \{[\s\S]*?\}, 120\);/)
+})
